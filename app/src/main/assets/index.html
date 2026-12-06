@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ستوديو٣٦٢٢</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <strong>ستوديو٣٦٢٢</strong>
+  </header>
+  <main>
+    <section id="home" class="page">
+      <h1>اختَر قسمك</h1>
+      <div class="sections">
+        <button class="section-card" data-page="write"><span class="symbol" aria-hidden="true">✎</span><strong>كتابات٣٦٢٢</strong><small>اكتب نصوصك واحفظها واسمعها</small></button>
+        <button class="section-card" data-page="listen"><span class="symbol" aria-hidden="true">♫</span><strong dir="ltr">Listen3622</strong><small>شغّل ملفاتك الصوتية وسجّل ملاحظاتك</small></button>
+        <button class="section-card" data-page="shouf"><span class="symbol" aria-hidden="true">▷</span><strong dir="ltr">Shouf3622</strong><small>رتّب مشاهدك وصدّر الترجمة</small></button>
+      </div>
+    </section>
+    <section id="write" class="page" hidden>
+      <h1>كتابات٣٦٢٢</h1>
+      <label for="draftList">المسودات</label>
+      <div class="row">
+        <select id="draftList"></select>
+        <button id="newDraft">نص جديد</button>
+      </div>
+      <label for="draftTitle">العنوان</label>
+      <input id="draftTitle" maxlength="100" placeholder="عنوان النص">
+      <label for="draftBody">النص</label>
+      <textarea id="draftBody" rows="10" dir="auto" placeholder="اكتب هني"></textarea>
+      <div class="actions">
+        <button id="readDraft" class="primary">اسمع النص</button>
+        <button id="stopReading">إيقاف القراءة</button>
+        <button id="draftToShouf">إلى مشهد جديد</button>
+        <button id="exportDraft">تصدير TXT</button>
+        <button id="deleteDraft" class="danger">حذف المسودة</button>
+      </div>
+    </section>
+    <section id="listen" class="page" hidden>
+      <h1 dir="ltr">Listen3622</h1>
+      <label class="file-button primary" for="audioFile">اختَر ملف صوتي</label>
+      <input type="file" id="audioFile" accept="audio/*">
+      <p id="trackName">اختَر ملف من جهازك عشان تشغّله.</p>
+      <audio id="player" controls preload="metadata" hidden></audio>
+      <label for="cueNote">ملاحظة عند وقت التشغيل</label>
+      <input id="cueNote" maxlength="200" placeholder="اكتب الملاحظة">
+      <div class="actions">
+        <button id="addCue" class="primary">احفظ عند الوقت الحالي</button>
+        <button id="exportCues">تصدير الملاحظات</button>
+      </div>
+      <ul id="cueList" class="items"></ul>
+    </section>
+    <section id="shouf" class="page" hidden>
+      <h1 dir="ltr">Shouf3622</h1>
+      <label for="projectTitle">اسم المشروع</label>
+      <input id="projectTitle" maxlength="100" placeholder="اسم المشروع">
+      <form id="sceneForm">
+        <label for="sceneTitle">اسم المشهد</label>
+        <input id="sceneTitle" maxlength="100" required>
+        <label for="sceneDuration">المدة بالثواني</label>
+        <input id="sceneDuration" type="number" min="1" max="600" step="1" value="5" required>
+        <label for="sceneCaption">الحوار أو الترجمة</label>
+        <textarea id="sceneCaption" rows="4" maxlength="2000" dir="auto"></textarea>
+        <div class="actions">
+          <button id="saveScene" class="primary">أضف المشهد</button>
+          <button type="button" id="cancelEdit" hidden>إلغاء التعديل</button>
+        </div>
+      </form>
+      <ul id="sceneList" class="items"></ul>
+      <div class="actions">
+        <button id="exportSrt">تصدير SRT</button>
+        <button id="exportProject">تصدير JSON</button>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <nav aria-label="أقسام التطبيق">
+    <button data-page="home" aria-current="page">الرئيسية</button>
+    <button data-page="write">كتابات</button>
+    <button data-page="listen" dir="ltr">Listen</button>
+    <button data-page="shouf" dir="ltr">Shouf</button>
+  </nav>
+</body>
+</html>
