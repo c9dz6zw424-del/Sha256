@@ -5,7 +5,6 @@ const storageKey = "studio3622.v1";
 const blankState = () => ({ drafts: [], active: null, cues: {}, scenes: [], projectTitle: "" });
 let state = blankState();
 let trackKey = "";
-let trackUrl = "";
 let editingScene = null;
 
 function showStatus(message) {
@@ -32,21 +31,46 @@ function persist() {
 }
 
 const on = (id, event, handler) => byId(id).addEventListener(event, handler);
-const newId = () => crypto.randomUUID();
+const newId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16)).join("-");
 
-function openPage(name) {
-  document.querySelectorAll(".page").forEach((page) => { page.hidden = page.id !== name; });
-  document.querySelectorAll("nav button").forEach((button) => {
-    if (button.dataset.page === name) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  });
-  showStatus("");
-  window.scrollTo(0, 0);
+const routes = { home: "", write: "kitabat", listen: "listen", shouf: "shouf" };
+
+function pageFromHash() {
+  return Object.keys(routes).find((page) => routes[page] === location.hash.slice(1)) ?? "home";
 }
 
-document.querySelectorAll("[data-page]").forEach((button) => {
-  button.addEventListener("click", () => openPage(button.dataset.page));
+function openPage(name, navigate = true) {
+  if (!Object.hasOwn(routes, name)) return;
+  if (navigate && pageFromHash() !== name) history.pushState(null, "", "#" + routes[name]);
+  document.body.dataset.view = name;
+  document.querySelectorAll(".page").forEach((page) => { page.hidden = page.id !== name; });
+  document.querySelectorAll(".studio-nav a").forEach((link) => {
+    if (link.dataset.page === name) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  if (name !== "shouf") {
+    byId("videoPlayer").pause();
+    if (byId("videoEditor").open) byId("videoEditor").close();
+  }
+  if (name !== "write" && byId("storyDialog").open) byId("storyDialog").close();
+  showStatus("");
+  window.scrollTo(0, 0);
+  if (navigate) {
+    const heading = byId(name).querySelector("h1");
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+}
+
+document.querySelectorAll("a[data-page]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openPage(link.dataset.page);
+  });
 });
+window.addEventListener("hashchange", () => openPage(pageFromHash(), false));
+openPage(pageFromHash(), false);
 
 function exportFile(name, type, contents) {
   if (window.StudioAndroid) {
@@ -68,6 +92,7 @@ function filename(title, fallback, extension) {
 function action(label, handler, disabled = false) {
   const button = document.createElement("button");
   button.type = "button";
+  button.className = "button";
   button.textContent = label;
   button.disabled = disabled;
   button.addEventListener("click", handler);
@@ -83,8 +108,36 @@ function renderDrafts() {
   list.value = draft?.id ?? "";
   byId("draftTitle").value = draft?.title ?? "";
   byId("draftBody").value = draft?.text ?? "";
-  for (const id of ["draftTitle", "draftBody", "readDraft", "draftToShouf", "exportDraft", "deleteDraft"]) {
+  for (const id of ["draftTitle", "draftBody", "draftToShouf", "exportDraft", "deleteDraft"]) {
     byId(id).disabled = !draft;
+  }
+  renderDraftShelf();
+}
+
+function focusDraft() {
+  byId("draftEditor").scrollIntoView({ block: "start" });
+  byId("draftTitle").focus({ preventScroll: true });
+}
+
+function renderDraftShelf() {
+  const shelf = byId("draftShelf");
+  shelf.replaceChildren(...[...state.drafts].reverse().map((draft) => {
+    const row = document.createElement("li");
+    const entry = action(draft.title || "مسودة بلا عنوان", () => {
+      state.active = draft.id;
+      persist();
+      renderDrafts();
+      focusDraft();
+    });
+    if (draft.id === state.active) entry.setAttribute("aria-current", "true");
+    row.append(entry);
+    return row;
+  }));
+  if (state.drafts.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "empty";
+    empty.textContent = "أضف نص جديد عشان تبدأ.";
+    shelf.append(empty);
   }
 }
 
@@ -98,8 +151,10 @@ function createDraft() {
 
 on("newDraft", "click", () => {
   createDraft();
-  byId("draftTitle").focus();
+  focusDraft();
 });
+on("openStory", "click", () => byId("storyDialog").showModal());
+on("closeStory", "click", () => byId("storyDialog").close());
 on("draftList", "change", (event) => {
   state.active = event.target.value;
   persist();
@@ -110,6 +165,7 @@ on("draftTitle", "input", (event) => {
   draft.title = event.target.value;
   byId("draftList").selectedOptions[0].textContent = draft.title || "بلا عنوان";
   persist();
+  renderDraftShelf();
 });
 on("draftBody", "input", (event) => {
   currentDraft().text = event.target.value;
@@ -122,13 +178,6 @@ on("deleteDraft", "click", () => {
   persist();
   renderDrafts();
 });
-on("readDraft", "click", () => {
-  const text = currentDraft().text.trim();
-  if (!text) return showStatus("اكتب نص أول.");
-  if (!window.StudioAndroid) return showStatus("القراءة الصوتية متاحة داخل تطبيق أندرويد.");
-  window.StudioAndroid.speak(text);
-});
-on("stopReading", "click", () => window.StudioAndroid?.stop());
 on("exportDraft", "click", () => {
   const draft = currentDraft();
   if (!draft.text.trim()) return showStatus("اكتب نص أول.");
@@ -137,6 +186,7 @@ on("exportDraft", "click", () => {
 on("draftToShouf", "click", () => {
   const draft = currentDraft();
   openPage("shouf");
+  byId("sceneTools").open = true;
   resetSceneForm();
   byId("sceneTitle").value = draft.title;
   byId("sceneCaption").value = draft.text.slice(0, 2000);
@@ -170,20 +220,6 @@ function renderCues() {
   byId("exportCues").disabled = !activeCues().length;
 }
 
-on("audioFile", "change", (event) => {
-  const file = event.target.files[0];
-  if (!file) return;
-  if (trackUrl) URL.revokeObjectURL(trackUrl);
-  trackKey = JSON.stringify([file.name, file.size, file.lastModified]);
-  trackUrl = URL.createObjectURL(file);
-  player.src = trackUrl;
-  player.hidden = false;
-  byId("trackName").textContent = file.name;
-  byId("cueNote").value = "";
-  showStatus("");
-  renderCues();
-});
-on("player", "error", () => showStatus("تعذّر تشغيل الملف. جرّب MP3 أو WAV."));
 on("addCue", "click", () => {
   const note = byId("cueNote").value.trim();
   if (!trackKey || player.readyState < 1) return showStatus("اختَر ملف صوتي قابل للتشغيل أول.");
@@ -290,6 +326,9 @@ on("exportProject", "click", () => {
 });
 
 if (!state.drafts.length) createDraft();
-else renderDrafts();
+else {
+  if (!currentDraft()) state.active = state.drafts[0].id;
+  renderDrafts();
+}
 renderCues();
 renderScenes();

@@ -14,8 +14,8 @@ mkdir -p "$scratch/classes" "$scratch/dex" "$(dirname "$output")"
 sed '1s/<manifest /<manifest package="com.studio3622.android" /' "$project/AndroidManifest.xml" > "$scratch/AndroidManifest.xml"
 "$tools/aapt2" compile --dir "$project/res" -o "$scratch/resources.zip"
 "$tools/aapt2" link -I "$platform" --manifest "$scratch/AndroidManifest.xml" \
-    --min-sdk-version 26 --target-sdk-version 35 --version-code 1 --version-name 1.0.0 \
-    -A "$project/assets" -o "$scratch/unsigned.apk" "$scratch/resources.zip"
+    --min-sdk-version 26 --target-sdk-version 35 --version-code 2 --version-name 1.1.0 \
+    -A web -o "$scratch/unsigned.apk" "$scratch/resources.zip"
 java -jar "$compiler" -8 -encoding UTF-8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" \
     -d "$scratch/classes" "$project/java/com/studio3622/android/StudioActivity.java"
 (cd "$scratch/classes" && zip -qr "$scratch/classes.jar" .)

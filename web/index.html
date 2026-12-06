@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="studio3622 يجمع الكتابة والموسيقى والفيديو في واجهة واحدة.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ستوديو٣٦٢٢</title>
+  <link rel="icon" href="art/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" defer></script>
+  <script src="studio-media.js" defer></script>
+</head>
+<body data-view="home">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-library" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 29C6 28 1 20 2 9c8 1 13 7 14 15C15 13 19 6 28 3c3 10-1 22-12 26Z"/><path d="M6 15c4 5 7 9 10 14m8-18c-3 6-5 13-8 18" opacity=".45"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 3.5 5 3 2.5 4.5v15C6 18 9 18.5 12 21c3-2.5 6-3 9.5-1.5v-15C19 3 15 3.5 12 6Zm0 0v15"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v7H5a2 2 0 0 1-2-2Zm18 0h-3v7h1a2 2 0 0 0 2-2Z"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4.6v14.8c0 .6.6.9 1.1.6l11.4-7.4a.7.7 0 0 0 0-1.2L8.1 4c-.5-.3-1.1 0-1.1.6Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="3" d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-previous" viewBox="0 0 24 24"><path d="M5 5v14m14-14L7 12l12 7z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l12 7-12 7z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4L4 16Zm10-10 4 4"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="mast-inner shell">
+      <a class="brand" href="#" data-page="home" aria-label="studio3622 الرئيسية" dir="ltr">
+        <svg class="icon brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+        <span>studio<span>3622</span></span>
+      </a>
+      <nav class="studio-nav" aria-label="أقسام الاستوديو">
+        <a href="#" data-page="home" aria-current="page" aria-label="الرئيسية"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>الرئيسية</span></a>
+        <a href="#kitabat" data-page="write"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span dir="ltr">Kitabat 3622</span></a>
+        <a href="#listen" data-page="listen"><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg><span dir="ltr">Listen 3622</span></a>
+        <a href="#shouf" data-page="shouf"><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg><span dir="ltr">Shouf3622</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section id="home" class="page home-page" aria-labelledby="homeTitle">
+      <article class="cover">
+        <div class="cover-copy">
+          <div class="section-sign"><span></span>مختارات الاستوديو</div>
+          <h1 id="homeTitle">الفراشة</h1>
+          <p>من صفحات الرواية إلى الصوت والصورة.</p>
+          <a class="button solid" href="#kitabat" data-page="write">ادخل للكتابات<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <img class="cover-picture" src="art/butterfly.webp" alt="فراشة ورقية وردية فوق كتاب مفتوح">
+      </article>
+      <div class="section-head home-section-head">
+        <h2>داخل الاستوديو</h2><span></span>
+      </div>
+      <div class="entrances" dir="ltr">
+        <article class="entrance entrance-books">
+          <a href="#kitabat" data-page="write" class="entrance-link" aria-label="كتابات ٣٦٢٢">
+            <img src="art/kitabat-night.webp" alt="" loading="lazy">
+            <div class="entrance-copy"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><h3>Kitabat 3622</h3><p dir="rtl">مكتبة الكتابة والروايات</p></div>
+            <span class="entrance-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+        </article>
+        <article class="entrance entrance-listen">
+          <a href="#listen" data-page="listen" class="entrance-link" aria-label="Listen 3622">
+            <img src="art/listen-glass.webp" alt="" loading="lazy">
+            <div class="entrance-copy"><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg><h3>Listen 3622</h3><p dir="rtl">الموسيقى والمحتوى الصوتي</p></div>
+            <span class="entrance-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+        </article>
+        <article class="entrance entrance-shouf">
+          <a href="#shouf" data-page="shouf" class="entrance-link" aria-label="Shouf3622">
+            <img src="art/shouf-singer.webp" alt="" loading="lazy">
+            <div class="entrance-copy"><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg><h3>Shouf3622</h3><p dir="rtl">الفيديوهات والكليبات الموسيقية</p></div>
+            <span class="entrance-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section id="write" class="page interior" aria-labelledby="writeTitle" hidden>
+      <div class="section-intro">
+        <div><h1 id="writeTitle" dir="ltr"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Kitabat 3622</h1><p>مكتبة الكتابة والروايات</p></div>
+        <button id="newDraft" class="button solid"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>نص جديد</button>
+      </div>
+      <div class="writing-top">
+        <article class="story-cover">
+          <img src="art/kitabat-night.webp" alt="">
+          <div class="story-copy">
+            <p class="tag">مقطع تجريبي</p>
+            <h2>الفراشة</h2>
+            <p>ليلة في الكويت، ورسالة بين صفحات كتاب.</p>
+            <button id="openStory" class="button solid">اقرأ المقطع<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+        </article>
+        <aside class="panel draft-shelf" aria-labelledby="draftsHeading">
+          <div class="section-head"><h2 id="draftsHeading">مسوداتي</h2></div>
+          <ul id="draftShelf" class="media-list"></ul>
+        </aside>
+      </div>
+      <div class="panel editor" id="draftEditor">
+        <div class="section-head"><h2>محرّر النص</h2><p>الحفظ تلقائي على هالجهاز</p></div>
+        <div class="field-pair">
+          <div><label for="draftList">المسودة</label><select id="draftList"></select></div>
+          <div><label for="draftTitle">العنوان</label><input id="draftTitle" maxlength="100" placeholder="عنوان النص"></div>
+        </div>
+        <label for="draftBody">النص</label>
+        <textarea id="draftBody" rows="8" dir="auto" placeholder="اكتب هني"></textarea>
+        <div class="actions">
+          <button id="readDraft" class="button solid"><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg>اقرأ بـ Chatterbox</button>
+          <button id="stopReading" class="button" hidden>إيقاف القراءة</button>
+          <button id="draftToShouf" class="button">إلى مشهد جديد</button>
+          <button id="exportDraft" class="button">تصدير TXT</button>
+          <button id="deleteDraft" class="button danger">حذف المسودة</button>
+        </div>
+        <audio id="draftVoice" class="voice-output" controls hidden aria-label="استمع إلى النص"></audio>
+      </div>
+    </section>
+
+    <section id="listen" class="page interior" aria-labelledby="listenTitle" hidden>
+      <div class="section-intro">
+        <div><h1 id="listenTitle" dir="ltr"><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg>Listen 3622</h1><p>الموسيقى والمحتوى الصوتي</p></div>
+        <label class="button solid file-button" for="audioFile"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>أضف ملف صوتي<input type="file" id="audioFile" accept="audio/*"></label>
+      </div>
+      <div class="media-grid">
+        <article class="panel audio-deck">
+          <div class="audio-art"><img src="art/listen-glass.webp" alt="أقواس زجاجية وردية"><span>بين بين</span></div>
+          <div class="deck-body">
+            <h2 id="trackName" dir="auto">عينة قراءة عربية</h2>
+            <p id="trackDetail">Chatterbox</p>
+            <audio id="player" preload="metadata"></audio>
+            <div class="audio-timing" dir="ltr">
+              <label for="seekAudio" class="sr-only">موضع التشغيل</label><input type="range" id="seekAudio" min="0" max="1" step=".01" value="0" disabled>
+              <span id="audioElapsed">0:00</span><span id="audioDuration">0:00</span>
+            </div>
+            <div class="transport" dir="ltr">
+              <button id="previousTrack" class="icon-button" aria-label="الصوت السابق"><svg class="icon" aria-hidden="true"><use href="#i-previous"/></svg></button>
+              <button id="toggleAudio" class="round-play" aria-label="تشغيل الصوت" disabled><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+              <button id="nextTrack" class="icon-button" aria-label="الصوت التالي"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+            </div>
+          </div>
+        </article>
+        <div class="side-stack">
+          <aside class="panel" aria-labelledby="playlistTitle">
+            <div class="section-head"><h2 id="playlistTitle">قائمة الاستماع</h2></div>
+            <ul id="playlist" class="media-list"></ul>
+          </aside>
+          <div class="panel">
+            <div class="section-head"><h2>ملاحظات الصوت</h2></div>
+            <label for="cueNote">ملاحظة عند وقت التشغيل</label>
+            <input id="cueNote" maxlength="200" placeholder="اكتب الملاحظة">
+            <div class="actions">
+              <button id="addCue" class="button solid">احفظ عند الوقت الحالي</button>
+              <button id="exportCues" class="button">تصدير الملاحظات</button>
+            </div>
+            <ul id="cueList" class="items"></ul>
+          </div>
+        </div>
+      </div>
+      <details class="panel">
+        <summary>تجربة الكلمات بـ Chatterbox</summary>
+        <p class="muted">اسمع الكلمات بنموذج الصوت التجريبي. اختيار اللحن خارج هالتجربة.</p>
+        <label for="lyricInput">الكلمات</label>
+        <textarea id="lyricInput" rows="3" maxlength="220" dir="auto" placeholder="اكتب مقطع قصير"></textarea>
+        <div class="actions"><button id="renderLyrics" class="button solid">ولّد عينة صوت</button></div>
+        <audio id="lyricVoice" class="voice-output" controls hidden aria-label="استمع إلى عينة الكلمات"></audio>
+      </details>
+    </section>
+
+    <section id="shouf" class="page interior" aria-labelledby="shoufTitle" hidden>
+      <div class="section-intro">
+        <div><h1 id="shoufTitle" dir="ltr"><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg>Shouf3622</h1><p>الفيديوهات والكليبات الموسيقية</p></div>
+        <label for="videoFile" class="button solid file-button"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>استيراد فيديو<input type="file" id="videoFile" accept="video/*"></label>
+      </div>
+      <div class="media-grid video-grid">
+        <article class="panel film-deck">
+          <div class="film-frame">
+            <video id="videoPlayer" preload="metadata" playsinline poster="art/shouf-stage.webp"></video>
+            <button id="playVideo" class="round-play film-play" aria-label="شغّل الفيديو"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+          </div>
+          <div class="film-info"><div><h2 id="videoName" dir="auto">After Hours</h2><p id="videoDetail">معاينة بصرية</p></div>
+            <button id="editVideo" class="button"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>تعديل المقطع</button>
+          </div>
+        </article>
+        <aside class="panel film-library" aria-labelledby="videoLibraryTitle">
+          <div class="section-head"><h2 id="videoLibraryTitle">مكتبة الفيديو</h2></div>
+          <ul id="videoList" class="media-list"></ul>
+        </aside>
+      </div>
+      <details class="panel" id="sceneTools">
+        <summary>تخطيط المشاهد والترجمة</summary>
+        <label for="projectTitle">اسم المشروع</label>
+        <input id="projectTitle" maxlength="100" placeholder="اسم المشروع">
+        <form id="sceneForm">
+          <div class="field-pair">
+            <div><label for="sceneTitle">اسم المشهد</label><input id="sceneTitle" maxlength="100" required></div>
+            <div><label for="sceneDuration">المدة بالثواني</label><input id="sceneDuration" type="number" min="1" max="600" step="1" value="5" required></div>
+          </div>
+          <label for="sceneCaption">الحوار أو الترجمة</label>
+          <textarea id="sceneCaption" rows="3" maxlength="2000" dir="auto"></textarea>
+          <div class="actions">
+            <button id="saveScene" class="button solid">أضف المشهد</button>
+            <button type="button" id="cancelEdit" class="button" hidden>إلغاء التعديل</button>
+          </div>
+        </form>
+        <ul id="sceneList" class="items"></ul>
+        <div class="actions">
+          <button id="exportSrt" class="button">تصدير SRT</button>
+          <button id="exportProject" class="button">تصدير JSON</button>
+        </div>
+      </details>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <dialog class="studio-dialog" id="storyDialog" aria-labelledby="storyHeading">
+    <div class="dialog-head"><h2 id="storyHeading">الفراشة</h2><button id="closeStory" class="icon-button" aria-label="إغلاق المقطع"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p class="muted">مقطع تجريبي</p>
+    <p>أغلقت الكتاب على الرسالة. من وراء زجاج المقهى، كانت أبراج الكويت تطل على الشارع المبلّل. فكّرت إنها بتردّ الرسالة مكانها، لكنّ ورقة صغيرة مطويّة على شكل فراشة سقطت من بين الصفحات.</p>
+  </dialog>
+  <dialog class="studio-dialog" id="videoEditor" aria-labelledby="videoEditorTitle">
+    <div class="dialog-head"><h2 id="videoEditorTitle">تعديل المقطع</h2><button class="icon-button" id="closeVideoEditor" aria-label="إغلاق محرر الفيديو"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <video id="trimPreview" controls playsinline preload="metadata"></video>
+    <form id="trimForm">
+      <label for="clipTitle">عنوان المقطع</label><input id="clipTitle" maxlength="100" required>
+      <div class="field-pair">
+        <div><label for="clipStart">البداية بالثواني</label><input id="clipStart" type="number" min="0" step=".01" required></div>
+        <div><label for="clipEnd">النهاية بالثواني</label><input id="clipEnd" type="number" min=".01" step=".01" required></div>
+      </div>
+      <p id="trimStatus" class="muted" role="status">يُحفظ نطاق التشغيل في مكتبتك على هالجهاز.</p>
+      <div class="actions"><button id="previewRange" type="button" class="button">معاينة النطاق</button><button id="saveVideo" class="button solid"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>حفظ بالمكتبة</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

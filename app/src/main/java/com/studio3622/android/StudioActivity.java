@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.speech.tts.TextToSpeech;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -16,25 +15,30 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.File;
+import java.io.FilterInputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class StudioActivity extends Activity {
     private static final String HOST = "studio3622.local";
-    private static final int OPEN_AUDIO = 1;
+    private static final int OPEN_MEDIA = 1;
     private static final int EXPORT_FILE = 2;
-    private static final List<String> ASSETS = Arrays.asList("index.html", "studio.css", "studio.js");
+    private static final Pattern STATIC_ASSET = Pattern.compile(
+            "index\\.html|studio(?:-media)?\\.(?:css|js)|(?:art|fonts|media)/[a-z0-9_.-]+");
+    private static final Pattern MEDIA_RANGE = Pattern.compile("bytes=(\\d{0,12})-(\\d{0,12})");
 
     private WebView web;
-    private TextToSpeech speech;
-    private boolean speechReady;
-    private ValueCallback<Uri[]> audioPicker;
+    private ValueCallback<Uri[]> mediaPicker;
     private File pendingExport;
 
     @Override
@@ -43,9 +47,8 @@ public final class StudioActivity extends Activity {
         if (state != null && state.getString("export") != null) {
             pendingExport = new File(getCacheDir(), state.getString("export"));
         }
-        speech = new TextToSpeech(this, status -> speechReady = status == TextToSpeech.SUCCESS);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(18, 22, 20));
+        web.setBackgroundColor(Color.rgb(247, 230, 222));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
@@ -60,16 +63,15 @@ public final class StudioActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
-                String name = url.getLastPathSegment();
-                if (!isStudioUrl(url) || name == null || !ASSETS.contains(name)) {
-                    return new WebResourceResponse("text/plain", "UTF-8", null);
-                }
-                String type = name.endsWith(".js") ? "text/javascript"
-                        : name.endsWith(".css") ? "text/css" : "text/html";
+                String path = url.getPath();
+                if (!isStudioUrl(url) || path == null || path.length() < 2) return unavailable(404, "Not Found");
+                if (path.startsWith("/api/voice")) return unavailable(503, "Chatterbox Unavailable");
+                String name = path.substring(1);
+                if (!STATIC_ASSET.matcher(name).matches()) return unavailable(404, "Not Found");
                 try {
-                    return new WebResourceResponse(type, "UTF-8", getAssets().open(name));
+                    return serveAsset(name, request.getRequestHeaders());
                 } catch (IOException error) {
-                    return new WebResourceResponse("text/plain", "UTF-8", null);
+                    return unavailable(404, "Not Found");
                 }
             }
         });
@@ -77,15 +79,17 @@ public final class StudioActivity extends Activity {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                     FileChooserParams params) {
-                if (audioPicker != null) audioPicker.onReceiveValue(null);
-                audioPicker = callback;
+                if (mediaPicker != null) mediaPicker.onReceiveValue(null);
+                mediaPicker = callback;
+                String contentType = Arrays.asList(params.getAcceptTypes()).contains("video/*")
+                        ? "video/*" : "audio/*";
                 Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                        .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType(contentType);
                 try {
-                    startActivityForResult(picker, OPEN_AUDIO);
+                    startActivityForResult(picker, OPEN_MEDIA);
                 } catch (android.content.ActivityNotFoundException error) {
-                    audioPicker.onReceiveValue(null);
-                    audioPicker = null;
+                    mediaPicker.onReceiveValue(null);
+                    mediaPicker = null;
                     showStatus("اختيار الملفات غير متاح على هذا الجهاز.");
                 }
                 return true;
@@ -107,6 +111,117 @@ public final class StudioActivity extends Activity {
         return "https".equals(url.getScheme()) && HOST.equals(url.getHost());
     }
 
+    private static WebResourceResponse unavailable(int status, String message) {
+        return new WebResourceResponse("text/plain", "UTF-8", status, message,
+                Collections.emptyMap(), null);
+    }
+
+    private WebResourceResponse serveAsset(String name, Map<String, String> headers) throws IOException {
+        String extension = name.substring(name.lastIndexOf('.') + 1);
+        String mime;
+        switch (extension) {
+            case "txt": mime = "text/plain"; break;
+            case "html": mime = "text/html"; break;
+            case "css": mime = "text/css"; break;
+            case "js": mime = "text/javascript"; break;
+            case "svg": mime = "image/svg+xml"; break;
+            case "webp": mime = "image/webp"; break;
+            case "woff2": mime = "font/woff2"; break;
+            case "wav": mime = "audio/wav"; break;
+            case "mp4": mime = "video/mp4"; break;
+            default: return unavailable(404, "Not Found");
+        }
+        InputStream stream = getAssets().open(name);
+        if (!mime.startsWith("audio/") && !mime.startsWith("video/")) {
+            return new WebResourceResponse(mime, mime.startsWith("text/") ? "UTF-8" : null, stream);
+        }
+
+        long length = stream.available();
+        Map<String, String> response = new HashMap<>();
+        response.put("Accept-Ranges", "bytes");
+        String range = null;
+        for (Map.Entry<String, String> header : headers.entrySet()) {
+            if ("Range".equalsIgnoreCase(header.getKey())) range = header.getValue();
+        }
+        if (range == null) {
+            response.put("Content-Length", Long.toString(length));
+            return new WebResourceResponse(mime, null, 200, "OK", response, stream);
+        }
+
+        Matcher bounds = MEDIA_RANGE.matcher(range);
+        long start = length;
+        long end = length - 1;
+        if (bounds.matches()) {
+            String first = bounds.group(1);
+            String last = bounds.group(2);
+            if (!first.isEmpty()) {
+                start = Long.parseLong(first);
+                if (!last.isEmpty()) end = Math.min(end, Long.parseLong(last));
+            } else if (!last.isEmpty()) {
+                start = Math.max(0, length - Long.parseLong(last));
+            }
+        }
+        if (start > end) {
+            stream.close();
+            response.put("Content-Range", "bytes */" + length);
+            return new WebResourceResponse(mime, null, 416, "Range Not Satisfiable", response, null);
+        }
+        try {
+            long offset = start;
+            while (offset > 0) {
+                long skipped = stream.skip(offset);
+                if (skipped == 0) throw new IOException("Asset ended before requested range");
+                offset -= skipped;
+            }
+        } catch (IOException error) {
+            stream.close();
+            throw error;
+        }
+        long count = end - start + 1;
+        response.put("Content-Range", "bytes " + start + "-" + end + "/" + length);
+        response.put("Content-Length", Long.toString(count));
+        return new WebResourceResponse(mime, null, 206, "Partial Content", response,
+                new FilterInputStream(stream) {
+                    private long remaining = count;
+
+                    @Override
+                    public int available() throws IOException {
+                        return (int) Math.min(remaining, in.available());
+                    }
+
+                    @Override
+                    public long skip(long size) throws IOException {
+                        long skipped = in.skip(Math.min(size, remaining));
+                        remaining -= skipped;
+                        return skipped;
+                    }
+
+                    @Override
+                    public int read() throws IOException {
+                        if (remaining == 0) return -1;
+                        int value = in.read();
+                        if (value >= 0) remaining--;
+                        return value;
+                    }
+
+                    @Override
+                    public int read(byte[] buffer, int offset, int size) throws IOException {
+                        if (size == 0) return 0;
+                        if (remaining == 0) return -1;
+                        int read = in.read(buffer, offset, (int) Math.min(size, remaining));
+                        if (read > 0) remaining -= read;
+                        return read;
+                    }
+                });
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
@@ -117,9 +232,9 @@ public final class StudioActivity extends Activity {
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
-        if (request == OPEN_AUDIO && audioPicker != null) {
-            audioPicker.onReceiveValue(uri == null ? null : new Uri[]{uri});
-            audioPicker = null;
+        if (request == OPEN_MEDIA && mediaPicker != null) {
+            mediaPicker.onReceiveValue(uri == null ? null : new Uri[]{uri});
+            mediaPicker = null;
         }
         if (request == EXPORT_FILE) {
             File contents = pendingExport;
@@ -150,46 +265,13 @@ public final class StudioActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (audioPicker != null) audioPicker.onReceiveValue(null);
-        if (speech != null) speech.shutdown();
+        if (mediaPicker != null) mediaPicker.onReceiveValue(null);
         web.removeJavascriptInterface("StudioAndroid");
         web.destroy();
         super.onDestroy();
     }
 
     private final class StudioBridge {
-        @JavascriptInterface
-        public void speak(String text) {
-            runOnUiThread(() -> {
-                if (!speechReady || (speech.setLanguage(Locale.forLanguageTag("ar-KW")) < 0
-                        && speech.setLanguage(Locale.forLanguageTag("ar")) < 0)) {
-                    showStatus("ثبّت صوت عربي من إعدادات تحويل النص إلى كلام في أندرويد.");
-                    return;
-                }
-                speech.stop();
-                int limit = TextToSpeech.getMaxSpeechInputLength() - 1;
-                for (int start = 0; start < text.length();) {
-                    int end = Math.min(start + limit, text.length());
-                    if (end < text.length()) {
-                        int space = text.lastIndexOf(' ', end);
-                        if (space > start) end = space + 1;
-                        else if (Character.isHighSurrogate(text.charAt(end - 1))) end--;
-                    }
-                    if (speech.speak(text.substring(start, end), TextToSpeech.QUEUE_ADD,
-                            null, "studio-" + start) == TextToSpeech.ERROR) {
-                        showStatus("تعذّرت قراءة النص.");
-                        return;
-                    }
-                    start = end;
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void stop() {
-            runOnUiThread(() -> { if (speechReady) speech.stop(); });
-        }
-
         @JavascriptInterface
         public void exportFile(String name, String mime, String contents) {
             runOnUiThread(() -> {
