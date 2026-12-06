@@ -17,7 +17,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Install Android SDK 35
+        run: |
+          sdk="$RUNNER_TEMP/studio-sdk"
+          mkdir -p "$sdk/platforms" "$sdk/build-tools"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://dl.google.com/android/repository/platform-35_r02.zip -o platform.zip
+          curl -fsSL --retry 3 https://dl.google.com/android/repository/build-tools_r35_linux.zip -o build-tools.zip
+          echo '0bb560a90a7a2cbd0dd8348224d518b638fe7949  platform.zip' | sha1sum -c
+          echo '2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc  build-tools.zip' | sha1sum -c
+          unzip -q platform.zip -d platform-unpacked
+          unzip -q build-tools.zip -d build-unpacked
+          mv "$(dirname "$(find platform-unpacked -name android.jar -print -quit)")" "$sdk/platforms/android-35"
+          mv "$(dirname "$(find build-unpacked -name aapt2 -print -quit)")" "$sdk/build-tools/35.0.0"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
       - run: gradle :app:assembleDebug :app:lintDebug
       - uses: actions/upload-artifact@v4
         with:
