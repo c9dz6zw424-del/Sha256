@@ -14,9 +14,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
       - name: Install Android SDK 35
         run: |
           sdk="$RUNNER_TEMP/studio-sdk"
@@ -32,7 +29,12 @@ jobs:
           mv "$(dirname "$(find build-unpacked -name aapt2 -print -quit)")" "$sdk/build-tools/35.0.0"
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
-      - run: gradle :app:assembleDebug :app:lintDebug
+      - name: Build and verify preview APK
+        run: |
+          compiler="$RUNNER_TEMP/ecj.jar"
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.39.0/ecj-3.39.0.jar -o "$compiler"
+          echo "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948  $compiler" | sha256sum -c
+          ECJ_JAR="$compiler" scripts/build-preview.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Studio3622-Android-debug

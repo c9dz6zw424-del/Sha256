@@ -20,7 +20,7 @@
 gradle :app:assembleDebug :app:lintDebug
 ```
 
-ملف التثبيت في `app/build/outputs/apk/debug/app-debug.apk`. نسخة الاختبار تستخدم توقيع Debug. معرف التطبيق الجديد هو `com.studio3622.android`.
+ملف التثبيت في `app/build/outputs/apk/debug/app-debug.apk`. نسخة الاختبار تستخدم توقيع Debug. سير العمل على GitHub يشغّل `scripts/build-preview.sh` لبناء APK وفحص توقيعه باستخدام حزم SDK 35 والمترجم المثبّت بالبصمة. معرف التطبيق الجديد هو `com.studio3622.android`.
 
 لمراجعة الواجهة في متصفح مبني على Chromium:
 

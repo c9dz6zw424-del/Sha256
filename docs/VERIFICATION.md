@@ -16,3 +16,4 @@
 - بصمة SHA-256 لملف `Studio3622-debug.apk` هي `11a42cd46edb296589c9c66d3d6f0ba04e508994b7c3f3300e6e141e47d9c507`.
 - ما توفر جهاز أندرويد للتحقق من التثبيت واختيار الملفات وقراءة TTS عليه.
 - رفض خادم مرفقات GitHub Releases رفع APK بخطأ HTTP 401. النسخة الموقعة متوفرة من ملف `downloads/Studio3622-debug.apk` داخل المستودع.
+- اتصال Gradle المحلي لم يتمكن من حل إضافة Android Gradle Plugin ‏8.7.3 من مستودع Google، لذلك لم تتوفر نتيجة Android Lint محليًا. أضيف مسار `scripts/build-preview.sh` لإعادة بناء APK في CI بالأدوات الرسمية والمترجم المثبّت بالبصمة.
