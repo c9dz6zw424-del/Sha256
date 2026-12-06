@@ -26,3 +26,16 @@ python training/finetune_t3.py /private/manifest.jsonl --task narration \
 [Chatterbox upstream](https://github.com/resemble-ai/chatterbox)
 
 `model-lock.json` يحدد إصدار النموذج وبصمات الملفات. ثبّت PyTorch وTorchaudio 2.6.0 من مستودع PyTorch المناسب أولًا، ثم استخدم `requirements.lock` لبيئة CPU. الضبط التجريبي ما يتضمّن تسجيلات أو أوزان خاصة.
+
+## تجربة ببيانات عامة
+
+```sh
+python training/prepare_public_speech.py /private/fleurs-ar
+python training/finetune_t3.py /private/fleurs-ar/adaptation.jsonl --task narration --validate-only
+```
+
+سكريبت التحضير يأخذ عينة قراءة عربية من Google FLEURS، ويخرج ٩ مقاطع للتدريب و٣ للتحقق، ومقطعًا منفصلًا لا يدخل في التدريب. رخصة مجموعة FLEURS هي CC BY 4.0. التجربة صغيرة ولا تثبت لهجة كويتية أو جودة إنتاج.
+
+`render_t3.py` يشغّل نموذج Chatterbox المحلي. أعطه `--head` مع وزن الطبقة المتدربة للمقارنة مع النموذج الأساسي، وباقي المدخلات تكون نفسها في المقارنتين. راجع `--help` لخيارات الملفات.
+
+[Google FLEURS](https://huggingface.co/datasets/google/fleurs)

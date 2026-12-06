@@ -51,25 +51,32 @@ def offline():
     sys.addaudithook(reject_network)
 
 
-def train(args, splits):
+def load_model(model_path, device):
     offline()
-    import librosa
     import torch
     from tokenizers import Tokenizer
-    from safetensors.torch import save
     from chatterbox import mtl_tts
 
-    if args.device == "cuda" and not torch.cuda.is_available():
+    if device == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA is unavailable. Use --device cpu for a local run.")
 
     def arabic_tokenizer(self, path):
         self.tokenizer = Tokenizer.from_file(str(path))
         self.check_vocabset_sot_eot()
 
-    # Skip the optional Chinese converter and its network-backed initializer.
+    # Arabic uses the upstream vocabulary without the optional Chinese segmenter.
     mtl_tts.MTLTokenizer.__init__ = arabic_tokenizer
+    return mtl_tts.ChatterboxMultilingualTTS.from_local(model_path, device), mtl_tts.punc_norm
+
+
+def train(args, splits):
+    print("Loading the local base checkpoint", flush=True)
+    model, normalize = load_model(args.model, args.device)
+    import librosa
+    import torch
+    from safetensors.torch import save
+
     torch.manual_seed(3622)
-    model = mtl_tts.ChatterboxMultilingualTTS.from_local(args.model, args.device)
     model.t3.requires_grad_(False)
     head = model.t3.speech_head
     head.requires_grad_(True)
@@ -77,42 +84,53 @@ def train(args, splits):
     with torch.no_grad():
         model.prepare_conditionals(str(args.reference))
 
-    def loss(example):
+    @torch.no_grad()
+    def features(example):
         audio, text = example
         hp = model.t3.hp
-        with torch.no_grad():
-            samples, _ = librosa.load(audio, sr=16000, mono=True)
-            tokens, lengths = model.s3gen.tokenizer.forward([samples])
-            speech = tokens[:, :int(lengths[0])].to(args.device, dtype=torch.long)
-            if speech.shape[1] == 0:
-                raise ValueError("Speech tokenizer returned no tokens")
-            speech = torch.nn.functional.pad(speech, (1, 0), value=hp.start_speech_token)
-            labels = torch.nn.functional.pad(speech[:, 1:], (0, 1), value=hp.stop_speech_token)
-            text_tokens = model.tokenizer.text_to_tokens(mtl_tts.punc_norm(text), language_id="ar")
-            text_tokens = text_tokens.to(args.device, dtype=torch.long)
-            text_tokens = torch.nn.functional.pad(text_tokens, (1, 0), value=hp.start_text_token)
-            text_tokens = torch.nn.functional.pad(text_tokens, (0, 1), value=hp.stop_text_token)
-            inputs = {
-                "t3_cond": model.conds.t3,
-                "text_tokens": text_tokens,
-                "speech_tokens": speech,
-                "text_token_lens": text_tokens.new_tensor([text_tokens.shape[1]]),
-                "speech_token_lens": speech.new_tensor([speech.shape[1]]),
-                "training": True,
-            }
-        prediction = model.t3(**inputs).speech_logits
+        samples, _ = librosa.load(audio, sr=16000, mono=True)
+        tokens, lengths = model.s3gen.tokenizer.forward([samples])
+        speech = tokens[:, :int(lengths[0])].to(args.device, dtype=torch.long)
+        if speech.shape[1] == 0:
+            raise ValueError("Speech tokenizer returned no tokens")
+        speech = torch.nn.functional.pad(speech, (1, 0), value=hp.start_speech_token)
+        labels = torch.nn.functional.pad(speech[:, 1:], (0, 1), value=hp.stop_speech_token)
+        text_tokens = model.tokenizer.text_to_tokens(normalize(text), language_id="ar")
+        text_tokens = text_tokens.to(args.device, dtype=torch.long)
+        text_tokens = torch.nn.functional.pad(text_tokens, (1, 0), value=hp.start_text_token)
+        text_tokens = torch.nn.functional.pad(text_tokens, (0, 1), value=hp.stop_text_token)
+        inputs = {
+            "t3_cond": model.conds.t3,
+            "text_tokens": text_tokens,
+            "speech_tokens": speech,
+            "text_token_lens": text_tokens.new_tensor([text_tokens.shape[1]]),
+            "speech_token_lens": speech.new_tensor([speech.shape[1]]),
+            "training": True,
+        }
+        return model.t3(**inputs).speech_latents, labels
+
+    def loss(example):
+        latents, labels = example
+        prediction = head(latents)
         return torch.nn.functional.cross_entropy(prediction.flatten(0, 1), labels.flatten())
 
+    cached = {}
+    for split, examples in splits.items():
+        cached[split] = []
+        for index, example in enumerate(examples, 1):
+            print(f"Encoding {split} clip {index}/{len(examples)}", flush=True)
+            cached[split].append(features(example))
+
+    @torch.no_grad()
     def validation():
-        with torch.no_grad():
-            return sum(loss(example).item() for example in splits["validation"]) / len(splits["validation"])
+        return sum(loss(example).item() for example in cached["validation"]) / len(cached["validation"])
 
     before = validation()
     print(f"Validation before: {before:.6f}", flush=True)
     best_score = before
     best = None
     for epoch in range(args.epochs):
-        for example in splits["train"]:
+        for example in cached["train"]:
             optimizer.zero_grad(set_to_none=True)
             value = loss(example)
             if not torch.isfinite(value):
@@ -127,8 +145,11 @@ def train(args, splits):
             best = {name: tensor.detach().cpu().clone().contiguous() for name, tensor in head.state_dict().items()}
     if best is None:
         raise ValueError("Validation did not improve. No adapted checkpoint saved.")
+    metadata = {"task": args.task, "base": "chatterbox-ml-v2",
+                "validation_before": str(before), "validation_after": str(best_score)}
     with args.output.open("xb") as stream:
-        stream.write(save(best, metadata={"task": args.task, "base": "chatterbox-ml-v2"}))
+        stream.write(save(best, metadata=metadata))
+    print(f"Saved checkpoint with validation loss {best_score:.6f}", flush=True)
 
 
 def main():
