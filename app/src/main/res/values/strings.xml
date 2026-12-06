@@ -1,9 +1,0 @@
-<resources>
-    <string name="app_name">ستوديو٣٦٢٢</string>
-    <style name="StudioTheme" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#1A111B</item>
-        <item name="android:statusBarColor">#1A111B</item>
-        <item name="android:navigationBarColor">#1A111B</item>
-        <item name="android:windowLightStatusBar">false</item>
-    </style>
-</resources>
