@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "verification_date": "2026-10-09",
+  "models": [
+    {
+      "key": "tts",
+      "repository": "ResembleAI/chatterbox",
+      "resolved_repository": "ResembleAI/chatterbox",
+      "revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "directory": "model",
+      "files": [
+        {
+          "name": "ve.pt",
+          "bytes": 5698626,
+          "sha256": "4b16d836bc598509860f6fa068165a8bb5e9ac84f05582dfcf278a5a372879f1"
+        },
+        {
+          "name": "s3gen.pt",
+          "bytes": 1057165844,
+          "sha256": "9b9ff07e60b20c136e2b1b3d7563a24604e8d2c4c267888d1ee929dd0151d2a3"
+        },
+        {
+          "name": "t3_mtl23ls_v2.safetensors",
+          "bytes": 2143989752,
+          "sha256": "b1237586127ce98e7800a68e49938eb5092846862aabcb6e17b2fda7889a6c75"
+        },
+        {
+          "name": "grapheme_mtl_merged_expanded_v1.json",
+          "bytes": 69989,
+          "sha256": "69632f47220a788a52ce2661d096453c5655e9bf25289d89a8d832c46ee07dbf"
+        },
+        {
+          "name": "Cangjie5_TC.json",
+          "bytes": 1920163,
+          "sha256": "7073fd9de919443ae88e0bd2449917a65fe54898a4413ed1edcc4b67f28bce8c"
+        }
+      ]
+    }
+  ],
+  "package_reference": {
+    "name": "chatterbox-tts",
+    "version": "0.1.7",
+    "wheel_filename": "chatterbox_tts-0.1.7-py3-none-any.whl",
+    "wheel_sha256": "83782500e3ad4e7c919132e9d7eb8755f29f57c5bde5ec48c655ca23a4eb113c"
+  }
+}
